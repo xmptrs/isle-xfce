@@ -50,13 +50,41 @@ install_service() {
 
 SHELF=0
 WHISPER=0
+XFCE_BIN=0
+IS_XFCE=0
+case "${1:-}" in
+    --xfce) IS_XFCE=1 ;;
+    --gnome) IS_XFCE=0 ;;
+    *)
+        case "${XDG_CURRENT_DESKTOP:-} ${DESKTOP_SESSION:-}" in
+            *XFCE*|*xfce*|*Xfce*) IS_XFCE=1 ;;
+            *)
+                if ! command -v gnome-shell >/dev/null && command -v xfce4-session >/dev/null; then
+                    IS_XFCE=1
+                fi
+                ;;
+        esac
+        ;;
+esac
 # -f, not -x: unpacked where files cannot run (a /tmp mounted noexec), they still install.
 if [ -f bin/isled ]; then
     # A release package: the programs come built.
     BUILT=bin
     [ -f bin/isle-shelf ] && SHELF=1
     [ -f bin/isle-whisper ] && WHISPER=1
+    [ -f bin/isle-xfce ] && XFCE_BIN=1
 else
+    if ! command -v cargo >/dev/null 2>&1 && [ -x "$HOME/.cargo/bin/cargo" ]; then
+        PATH="$HOME/.cargo/bin:$PATH"
+        export PATH
+    fi
+    if ! command -v cargo >/dev/null 2>&1; then
+        echo "cargo not found: building Isle from source requires Rust 1.92 or newer." >&2
+        echo "Install Rust with rustup:" >&2
+        echo "  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh" >&2
+        echo "Then run: source \"\$HOME/.cargo/env\" && ./install.sh" >&2
+        exit 1
+    fi
     BUILT=target/release
     step "Building isled"
     cargo build --release -p isle-daemon
@@ -68,9 +96,22 @@ else
         else
             echo "isle-shelf did not build (it needs Rust 1.92 or newer: 'rustup update'); skipping drag and drop on the shelf."
         fi
+        if [ "$IS_XFCE" = 1 ]; then
+            step "Building isle-xfce"
+            if cargo build --release -p isle-xfce; then
+                XFCE_BIN=1
+            else
+                echo "isle-xfce did not build (it needs Rust 1.92 or newer: 'rustup update')." >&2
+                exit 1
+            fi
+        fi
     else
         echo "GTK 4 development files not found: skipping isle-shelf (drag and drop on the shelf)."
         echo "Install them with 'sudo apt install libgtk-4-dev' and run this script again."
+        if [ "$IS_XFCE" = 1 ]; then
+            echo "isle-xfce requires GTK 4 development files ('sudo apt install libgtk-4-dev')." >&2
+            exit 1
+        fi
     fi
     # The voice assistant's speech recognition: whisper.cpp, built with cmake; Vulkan for the GPU.
     if command -v cmake >/dev/null && command -v c++ >/dev/null; then
@@ -100,6 +141,10 @@ if [ "$SHELF" = 1 ]; then
     # A running helper is the old version; it starts again, updated, when needed.
     pkill -x isle-shelf 2>/dev/null || true
 fi
+if [ "$XFCE_BIN" = 1 ]; then
+    put "$BUILT/isle-xfce" "$BINDIR/isle-xfce"
+    pkill -x isle-xfce 2>/dev/null || true
+fi
 if [ "$WHISPER" = 1 ]; then
     put "$BUILT/isle-whisper" "$BINDIR/isle-whisper"
 fi
@@ -126,28 +171,34 @@ install -Dm644 data/fonts/InterVariable.ttf "$DATA/fonts/isle/InterVariable.ttf"
 install -Dm644 data/fonts/Inter-LICENSE.txt "$DATA/fonts/isle/Inter-LICENSE.txt"
 fc-cache "$DATA/fonts/isle" >/dev/null 2>&1 || true
 
-step "Installing the GNOME Shell extension"
-# Replace an install under the old id, so two islands never run at once.
-# Settings carry over: the settings schema did not change.
-if [ -d "$DATA/gnome-shell/extensions/$OLD_UUID" ]; then
-    gnome-extensions disable "$OLD_UUID" 2>/dev/null || true
-    rm -rf "$DATA/gnome-shell/extensions/$OLD_UUID"
-    current=$(gsettings get org.gnome.shell enabled-extensions)
-    updated=$(printf '%s' "$current" | sed -e "s/, '$OLD_UUID'//" -e "s/'$OLD_UUID', //" -e "s/\['$OLD_UUID'\]/@as []/")
-    [ "$updated" != "$current" ] && gsettings set org.gnome.shell enabled-extensions "$updated"
-    echo "Replaced the install under the old id $OLD_UUID."
+if [ "$IS_XFCE" = 1 ]; then
+    step "Installing XFCE autostart"
+    install_service isle-xfce.desktop "$CONFIG/autostart"
+    install_service isle-xfce.service "$CONFIG/systemd/user"
+else
+    step "Installing the GNOME Shell extension"
+    # Replace an install under the old id, so two islands never run at once.
+    # Settings carry over: the settings schema did not change.
+    if [ -d "$DATA/gnome-shell/extensions/$OLD_UUID" ]; then
+        gnome-extensions disable "$OLD_UUID" 2>/dev/null || true
+        rm -rf "$DATA/gnome-shell/extensions/$OLD_UUID"
+        current=$(gsettings get org.gnome.shell enabled-extensions)
+        updated=$(printf '%s' "$current" | sed -e "s/, '$OLD_UUID'//" -e "s/'$OLD_UUID', //" -e "s/\['$OLD_UUID'\]/@as []/")
+        [ "$updated" != "$current" ] && gsettings set org.gnome.shell enabled-extensions "$updated"
+        echo "Replaced the install under the old id $OLD_UUID."
+    fi
+    DEST="$DATA/gnome-shell/extensions/$UUID"
+    # Made aside (not among the extensions, where GNOME would read it), then swapped in: a copy that fails
+    # (a full disk) leaves the old one whole.
+    rm -rf "$DATA/isle"/extension-new*
+    STAGE="$(mktemp -d "$DATA/isle/extension-new.XXXXXX")"
+    chmod 755 "$STAGE"
+    mkdir -p "$(dirname "$DEST")"
+    cp -r gnome-extension/. "$STAGE/"
+    glib-compile-schemas "$STAGE/schemas"
+    rm -rf "$DEST"
+    mv "$STAGE" "$DEST"
 fi
-DEST="$DATA/gnome-shell/extensions/$UUID"
-# Made aside (not among the extensions, where GNOME would read it), then swapped in: a copy that fails
-# (a full disk) leaves the old one whole.
-rm -rf "$DATA/isle"/extension-new*
-STAGE="$(mktemp -d "$DATA/isle/extension-new.XXXXXX")"
-chmod 755 "$STAGE"
-mkdir -p "$(dirname "$DEST")"
-cp -r gnome-extension/. "$STAGE/"
-glib-compile-schemas "$STAGE/schemas"
-rm -rf "$DEST"
-mv "$STAGE" "$DEST"
 
 step "Starting isled"
 # Let the session bus see the new activation files.
@@ -172,6 +223,23 @@ if [ "$WHISPER" = 1 ] && { [ -d "$DATA/isle/voice-venv" ] || [ -f "$DATA/isle/is
     step "Moving the voice assistant to the new speech recognition"
     "$BINDIR/isle-setup-voice" --remove-old </dev/null ||
         echo "That did not finish; run isle-setup-voice later (the voice assistant needs it)."
+fi
+
+if [ "$IS_XFCE" = 1 ]; then
+    if [ -n "${DISPLAY:-}" ]; then
+        nohup "$BINDIR/isle-xfce" >/dev/null 2>&1 &
+    fi
+    if [ "$FIRST" = 1 ]; then
+        step "Isle $VERSION is installed for XFCE"
+    else
+        step "Isle is updated to $VERSION for XFCE"
+    fi
+    echo "Isle will start automatically on XFCE login (or run '$BINDIR/isle-xfce' now)."
+    case ":$PATH:" in
+        *":$BINDIR:"*) ;;
+        *) echo "Note: $BINDIR is not on your PATH, so run Isle's commands with it: $BINDIR/isled --doctor, $BINDIR/isle-xfce." ;;
+    esac
+    exit 0
 fi
 
 # A running GNOME Shell on Wayland does not know a new extension until the

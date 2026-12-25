@@ -182,19 +182,21 @@ fn refusal(ai: Ai, error: &str) -> String {
     isle_core::agents::refusal(ai.name(), error)
 }
 
-/// Whether GNOME's screen is locked (its ScreenSaver says so within a second); unknown counts as not.
+/// Whether the desktop's screen is locked (GNOME, XFCE, or freedesktop ScreenSaver says so within a second);
+/// unknown counts as not.
 async fn screen_locked(bus: &zbus::Connection) -> bool {
-    let call = bus.call_method(
-        Some("org.gnome.ScreenSaver"),
-        "/org/gnome/ScreenSaver",
-        Some("org.gnome.ScreenSaver"),
-        "GetActive",
-        &(),
-    );
-    match tokio::time::timeout(Duration::from_secs(1), call).await {
-        Ok(Ok(reply)) => reply.body().deserialize::<bool>().unwrap_or(false),
-        _ => false,
+    const SAVERS: [(&str, &str); 3] = [
+        ("org.gnome.ScreenSaver", "/org/gnome/ScreenSaver"),
+        ("org.xfce.ScreenSaver", "/org/xfce/ScreenSaver"),
+        ("org.freedesktop.ScreenSaver", "/org/freedesktop/ScreenSaver"),
+    ];
+    for (name, path) in SAVERS {
+        let call = bus.call_method(Some(name), path, Some(name), "GetActive", &());
+        if let Ok(Ok(reply)) = tokio::time::timeout(Duration::from_secs(1), call).await {
+            return reply.body().deserialize::<bool>().unwrap_or(false);
+        }
     }
+    false
 }
 
 /// Whether the island is there to answer asks, as the extension last said (see `SetPresent`).

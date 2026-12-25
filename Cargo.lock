@@ -1117,6 +1117,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "isle-xfce"
+version = "1.9.1"
+dependencies = [
+ "dirs",
+ "env_logger",
+ "gdk4-x11",
+ "gtk4",
+ "jiff",
+ "log",
+ "serde",
+ "serde_json",
+ "x11rb",
+]
+
+[[package]]
 name = "itertools"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

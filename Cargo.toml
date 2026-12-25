@@ -7,6 +7,7 @@ members = [
     "crates/isle-shelf",
     "crates/isle-whisper",
     "crates/isle-windows",
+    "crates/isle-xfce",
 ]
 # isle-shelf needs the GTK 4 development files, and isle-whisper cmake, a C++
 # compiler, libclang and (for the GPU) the Vulkan headers and glslc, so they
@@ -57,7 +58,7 @@ toml_edit = { version = "0.25", default-features = false, features = ["display",
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt", "signal", "sync", "time"] }
 # No gzip: the few small JSON answers are not worth a deflate implementation.
 ureq = { version = "3", default-features = false, features = ["rustls", "json"] }
-x11rb = "0.14"
+x11rb = { version = "0.14", features = ["shape"] }
 zbus = { version = "5", default-features = false, features = ["tokio"] }
 
 [profile.release]

@@ -1,0 +1,25 @@
+[package]
+name = "isle-xfce"
+description = "Isle for XFCE: notch-style dynamic island for XFCE on Linux (X11/GTK4)"
+version.workspace = true
+edition.workspace = true
+# What gtk-rs 0.11 needs.
+rust-version = "1.92"
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "isle-xfce"
+path = "src/main.rs"
+
+[dependencies]
+dirs.workspace = true
+env_logger.workspace = true
+gdk4-x11.workspace = true
+gtk4.workspace = true
+jiff.workspace = true
+log.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+x11rb.workspace = true

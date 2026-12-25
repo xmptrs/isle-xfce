@@ -78,6 +78,20 @@ fn read(path: impl AsRef<Path>) -> Option<String> {
     (!value.is_empty()).then_some(value)
 }
 
+/// "Debian GNU/Linux 13 (trixie), XFCE, on a <vendor> <model>".
+fn desktop_name() -> &'static str {
+    let current = std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_default();
+    let session = std::env::var("DESKTOP_SESSION").unwrap_or_default();
+    let upper = format!("{current} {session}").to_uppercase();
+    if upper.contains("XFCE") {
+        "XFCE"
+    } else if upper.contains("KDE") || upper.contains("PLASMA") {
+        "KDE"
+    } else {
+        "GNOME"
+    }
+}
+
 /// "Ubuntu 24.04.5 LTS, GNOME, on a <vendor> <model>".
 fn system() -> String {
     let os = read("/etc/os-release")
@@ -88,15 +102,16 @@ fn system() -> String {
             })
         })
         .unwrap_or_else(|| "Linux".into());
+    let desktop = desktop_name();
     let machine = ["sys_vendor", "product_name"]
         .iter()
         .filter_map(|name| read(format!("/sys/class/dmi/id/{name}")))
         .collect::<Vec<_>>()
         .join(" ");
     if machine.is_empty() {
-        format!("{os}, GNOME")
+        format!("{os}, {desktop}")
     } else {
-        format!("{os}, GNOME, on a {machine}")
+        format!("{os}, {desktop}, on a {machine}")
     }
 }
 

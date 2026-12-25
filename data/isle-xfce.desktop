@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Isle
+Comment=Dynamic Island for XFCE
+Exec=@BINDIR@/isle-xfce
+Icon=isle
+Terminal=false
+Categories=Utility;
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

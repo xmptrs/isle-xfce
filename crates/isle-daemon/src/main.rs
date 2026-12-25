@@ -315,19 +315,24 @@ async fn report() {
                 .map(|name| name.trim_matches('"').to_owned())
         })
         .unwrap_or_default();
+    let desktop = env("XDG_CURRENT_DESKTOP");
+    let is_xfce = desktop.to_uppercase().contains("XFCE");
     println!("## Isle report\n");
     println!("- isled: {}", env!("CARGO_PKG_VERSION"));
-    println!("- {}", run("gnome-shell", &["--version"]));
+    if is_xfce {
+        println!("- {}", run("xfce4-session", &["--version"]));
+        println!("- {}", run("isle-xfce", &["--version"]));
+    } else {
+        println!("- {}", run("gnome-shell", &["--version"]));
+    }
     println!("- System: {distro} ({})", run("uname", &["-m"]));
-    println!(
-        "- Session: {} on {}",
-        env("XDG_SESSION_TYPE"),
-        env("XDG_CURRENT_DESKTOP")
-    );
-    println!(
-        "\n### Extension\n\n```\n{}\n```",
-        run("gnome-extensions", &["info", "isle@zickrian.github.io"])
-    );
+    println!("- Session: {} on {desktop}", env("XDG_SESSION_TYPE"));
+    if !is_xfce {
+        println!(
+            "\n### Extension\n\n```\n{}\n```",
+            run("gnome-extensions", &["info", "isle@zickrian.github.io"])
+        );
+    }
     println!("\n### Doctor\n\n```");
     doctor().await;
     println!("```");
@@ -347,25 +352,27 @@ async fn report() {
             ]
         )
     );
-    let shell_log = run(
-        "journalctl",
-        &[
-            "-b",
-            "-n",
-            "4000",
-            "--no-pager",
-            "-o",
-            "cat",
-            "/usr/bin/gnome-shell",
-        ],
-    );
-    let isle_lines: Vec<&str> = shell_log
-        .lines()
-        .filter(|line| line.contains("Isle") || line.contains("isle@zickrian"))
-        .collect();
-    let recent = &isle_lines[isle_lines.len().saturating_sub(40)..];
-    println!(
-        "\n### GNOME Shell's log about Isle\n\n```\n{}\n```",
-        recent.join("\n")
-    );
+    if !is_xfce {
+        let shell_log = run(
+            "journalctl",
+            &[
+                "-b",
+                "-n",
+                "4000",
+                "--no-pager",
+                "-o",
+                "cat",
+                "/usr/bin/gnome-shell",
+            ],
+        );
+        let isle_lines: Vec<&str> = shell_log
+            .lines()
+            .filter(|line| line.contains("Isle") || line.contains("isle@zickrian"))
+            .collect();
+        let recent = &isle_lines[isle_lines.len().saturating_sub(40)..];
+        println!(
+            "\n### GNOME Shell's log about Isle\n\n```\n{}\n```",
+            recent.join("\n")
+        );
+    }
 }

@@ -1,0 +1,14 @@
+[Unit]
+Description=Isle Dynamic Island for XFCE
+After=graphical-session.target isled.service
+PartOf=graphical-session.target
+Requires=isled.service
+
+[Service]
+Type=simple
+ExecStart=@BINDIR@/isle-xfce
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

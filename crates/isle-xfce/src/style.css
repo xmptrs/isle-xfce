@@ -1,0 +1,159 @@
+window.isle-xfce {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.94);
+    font-family: "Inter", "Noto Sans", sans-serif;
+    font-size: 13px;
+}
+
+.isle-panel {
+    background: transparent;
+}
+
+.isle-tabs {
+    padding: 4px 8px 2px 8px;
+}
+
+button.isle-tab {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.56);
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    min-height: 22px;
+    transition: background-color 140ms ease, color 140ms ease;
+}
+
+button.isle-tab:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: rgba(255, 255, 255, 0.92);
+}
+
+button.isle-tab.active {
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+button.isle-btn {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 10px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 24px;
+}
+
+button.isle-btn:hover {
+    background: rgba(255, 255, 255, 0.20);
+}
+
+button.isle-btn.accent {
+    background: rgba(52, 199, 89, 0.26);
+    border-color: rgba(52, 199, 89, 0.48);
+    color: #9ff7b5;
+}
+
+button.isle-btn.danger {
+    background: rgba(255, 69, 58, 0.22);
+    border-color: rgba(255, 69, 58, 0.44);
+    color: #ffb2ad;
+}
+
+button.isle-icon-btn {
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    border: none;
+    border-radius: 999px;
+    min-width: 28px;
+    min-height: 28px;
+    padding: 0;
+}
+
+button.isle-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.22);
+}
+
+.isle-card {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+
+.isle-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.isle-subtitle {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.isle-dim {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.48);
+}
+
+.isle-clock-big {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #ffffff;
+}
+
+entry.isle-entry {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 9px;
+    padding: 4px 10px;
+    min-height: 26px;
+    caret-color: #ffffff;
+}
+
+entry.isle-entry:focus {
+    border-color: rgba(10, 132, 255, 0.8);
+}
+
+progressbar.isle-bar trough {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    min-height: 5px;
+}
+
+progressbar.isle-bar progress {
+    background: #34c759;
+    border-radius: 999px;
+    min-height: 5px;
+}
+
+scale.isle-seek trough {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    min-height: 5px;
+}
+
+scale.isle-seek highlight {
+    background: #ffffff;
+    border-radius: 999px;
+    min-height: 5px;
+}
+
+scale.isle-seek slider {
+    background: #ffffff;
+    border-radius: 999px;
+    min-width: 10px;
+    min-height: 10px;
+    margin: -3px;
+}
+
+scrollbar slider {
+    background: rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    min-width: 4px;
+}

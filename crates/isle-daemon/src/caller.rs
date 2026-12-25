@@ -7,37 +7,38 @@ use zbus::proxy::CacheProperties;
 use zbus::{Connection, fdo};
 
 const SHELL: &str = "org.gnome.Shell";
+const ISLAND: &str = "io.github.zickrian.isle.Island";
 
-/// Refuses the call unless it comes from GNOME Shell.
+/// Refuses the call unless it comes from GNOME Shell or the standalone Linux island (`isle-xfce`).
 pub async fn shell_only(connection: &Connection, header: &Header<'_>) -> fdo::Result<()> {
     let sender = header.sender().map(|s| s.as_str().to_owned());
-    let shell = shell_owner(connection).await;
-    if allowed(sender.as_deref(), shell.as_deref()) {
+    let shell = bus_owner(connection, SHELL).await;
+    let island = bus_owner(connection, ISLAND).await;
+    if allowed(sender.as_deref(), shell.as_deref())
+        || allowed(sender.as_deref(), island.as_deref())
+    {
         Ok(())
     } else {
         Err(fdo::Error::AccessDenied(
-            "only GNOME Shell may call this".into(),
+            "only GNOME Shell or the Isle desktop island may call this".into(),
         ))
     }
 }
 
-/// The unique name GNOME Shell has on the bus, if it runs.
-async fn shell_owner(connection: &Connection) -> Option<String> {
+/// The unique name a well-known bus name has on the bus, if it runs.
+async fn bus_owner(connection: &Connection, name: &str) -> Option<String> {
     let dbus = fdo::DBusProxy::builder(connection)
         .cache_properties(CacheProperties::No)
         .build()
         .await
         .ok()?;
-    let owner = dbus
-        .get_name_owner(BusName::try_from(SHELL).ok()?)
-        .await
-        .ok()?;
+    let owner = dbus.get_name_owner(BusName::try_from(name).ok()?).await.ok()?;
     Some(owner.as_str().to_owned())
 }
 
-/// True when the sender is GNOME Shell's own bus name; no shell or no sender never passes.
-fn allowed(sender: Option<&str>, shell: Option<&str>) -> bool {
-    matches!((sender, shell), (Some(sender), Some(shell)) if sender == shell)
+/// True when the sender is the allowed client's own bus name; no owner or no sender never passes.
+fn allowed(sender: Option<&str>, owner: Option<&str>) -> bool {
+    matches!((sender, owner), (Some(sender), Some(owner)) if sender == owner)
 }
 
 #[cfg(test)]

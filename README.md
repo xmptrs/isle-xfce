@@ -2,7 +2,7 @@
 
 # Isle
 
-**A notch-style island for GNOME and Windows.**
+**A notch-style island for GNOME, XFCE (Debian 13), and Windows.**
 
 Music with synced lyrics, calls, notifications, a focus timer, reminders, a
 calendar that tells you when to join a meeting, a clipboard shelf, app usage,
@@ -12,6 +12,7 @@ your screen.
 
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
 ![GNOME Shell 46–51](https://img.shields.io/badge/GNOME%20Shell-46%E2%80%9351-4a86cf.svg)
+![XFCE (Debian 13)](https://img.shields.io/badge/XFCE-Debian%2013-2284f2.svg)
 ![Windows](https://img.shields.io/badge/Windows-0078d4.svg)
 ![Rust 1.92+](https://img.shields.io/badge/Rust-1.92%2B-orange.svg)
 [![Buy me a coffee](https://img.shields.io/badge/support-buy%20me%20a%20coffee-ffdd00.svg)](https://sociabuzz.com/zickrian/tribe)
@@ -97,10 +98,32 @@ instead of in the middle of the screen.
 
 - **GNOME Shell 46 to 51** (Ubuntu 24.04 to 26.10, Fedora 40 to 45, Debian 13, …) on a 64-bit Intel or AMD PC. Check
   with `gnome-shell --version`.
+- Or **XFCE on Debian 13** (X11 / `xfwm4` with display compositing enabled, GTK 4, and Rust 1.92+ via `rustup` when building from source).
 - Or **Windows 10** (version 2004 or newer) or **Windows 11**, 64-bit.
 - For the voice assistant, which is optional: a microphone (GNOME) and one of the AIs above, signed in.
 
 ## Installation
+
+### XFCE (Debian 13)
+
+1. Install build dependencies (`libgtk-4-dev` and Rust 1.92+ via `rustup`):
+
+   ```sh
+   sudo apt install -y curl git build-essential pkg-config libgtk-4-dev
+   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+   source "$HOME/.cargo/env"
+   ```
+
+2. Clone and run the installer with `--xfce`:
+
+   ```sh
+   git clone https://github.com/xmptrs/isle-xfce.git
+   cd isle-xfce
+   ./install.sh --xfce
+   ```
+
+3. Enable XFCE compositing (**Settings → Window Manager Tweaks → Compositor → Enable display compositing**) for rounded corners and glass transparency, then log out and back in (or start `~/.local/bin/isle-xfce &`).
+   - Shortcuts: `Super+Shift+I` toggles the island, `Super+I` opens the AI Assistant.
 
 ### GNOME
 
